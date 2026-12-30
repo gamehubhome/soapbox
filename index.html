@@ -40,48 +40,6 @@
     .dream-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
     .dream-btn:active { transform: translateY(1px); }
 
-    /* Graphical Auto-Boot Splash Screen Animations & Styling */
-    #splash-screen {
-      background:
-        radial-gradient(circle at 50% 28%, rgba(56, 189, 248, 0.24) 0%, rgba(15, 23, 42, 0.0) 58%),
-        radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.18) 0%, rgba(2, 6, 23, 0.0) 50%),
-        linear-gradient(160deg, #071124 0%, #0d1d3a 48%, #060b17 100%);
-    }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-      50% { transform: translateY(-8px) rotate(1.5deg); }
-    }
-    @keyframes scanStripe {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(220%); }
-    }
-    @keyframes pulseRing {
-      0% { transform: scale(0.92); opacity: 0.7; }
-      70% { transform: scale(1.22); opacity: 0; }
-      100% { transform: scale(1.22); opacity: 0; }
-    }
-    .splash-float { animation: floatSlow 3.2s ease-in-out infinite; }
-    .splash-shimmer::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: 45%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
-      animation: scanStripe 1.8s ease-in-out infinite;
-    }
-    .splash-pulse-ring {
-      animation: pulseRing 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-    .checker-strip {
-      background-image:
-        linear-gradient(45deg, rgba(255,255,255,0.12) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(255,255,255,0.12) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.12) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.12) 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-    }
-
     /* Always-visible, high-contrast vertical scrollbar for track & city selection panes */
     .track-scroll-area {
       overflow-y: scroll !important;
@@ -261,109 +219,64 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.2s cubic-bezier(.2,1.1,.3,1) forwards; }
+
+    /* Setup Garage Screen Styling — Matches Reference Concept */
+    .garage-panel {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.94) 100%);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .garage-checker {
+      background-image:
+        linear-gradient(45deg, rgba(15,23,42,0.55) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(15,23,42,0.55) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(15,23,42,0.55) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(15,23,42,0.55) 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    }
+    .garage-nav-tab {
+      position: relative;
+      transition: color 0.15s ease;
+    }
+    .garage-nav-tab.active {
+      color: #fbbf24;
+    }
+    .garage-nav-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -10px;
+      height: 3px;
+      background: #fbbf24;
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+    }
+    input[type="range"].garage-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      outline: none;
+    }
+    input[type="range"].garage-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fbbf24;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 0 2px rgba(251,191,36,0.35);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="text-white">
   <!-- Full-Viewport 3D WebGL2 Canvas -->
   <canvas id="game-canvas"></canvas>
-
-  <!-- ==================== GRAPHICAL AUTO-BOOT WELCOME SPLASH SCREEN ==================== -->
-  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-between p-4 sm:p-8 text-center transition-all duration-500 overflow-hidden">
-    <!-- Decorative Racing Checkered Top Trim -->
-    <div class="w-full max-w-4xl flex items-center justify-between gap-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-sky-300/90">
-      <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md">⚡ WebGL2 + Three.js r164</span>
-      <div class="hidden sm:block flex-1 h-2.5 rounded-full checker-strip opacity-70 mx-2"></div>
-      <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 backdrop-blur-md">🌍 10 World Circuits</span>
-    </div>
-
-    <!-- Center Graphical Emblem, Custom SVG Soapbox Crest & Auto-Boot Meter -->
-    <div class="relative z-10 w-full max-w-xl flex flex-col items-center my-auto py-3">
-      <!-- Animated Radar / Horizon Ring -->
-      <div class="relative flex items-center justify-center mb-3 sm:mb-4">
-        <div class="splash-pulse-ring absolute w-24 h-24 sm:w-32 sm:h-32 rounded-full border-2 border-amber-400/60"></div>
-        <div class="splash-float relative w-20 h-20 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 p-1 shadow-[0_18px_45px_rgba(249,115,22,0.45)] border border-white/40 flex items-center justify-center">
-          <div class="w-full h-full rounded-[20px] bg-slate-950/90 flex flex-col items-center justify-center relative overflow-hidden">
-            <!-- Custom Graphical Soapbox Racer Vector Illustration -->
-            <svg viewBox="0 0 120 76" class="w-16 h-12 sm:w-22 sm:h-16 drop-shadow-[0_6px_12px_rgba(251,191,36,0.45)]">
-              <line x1="6" y1="22" x2="24" y2="22" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
-              <line x1="2" y1="34" x2="20" y2="34" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
-              <line x1="8" y1="46" x2="22" y2="46" stroke="#fb7185" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
-              <path d="M26 24 L34 24 L38 40 L28 40 Z" fill="#facc15"/>
-              <rect x="21" y="21" width="16" height="4.5" rx="2" fill="#ff2a2a"/>
-              <circle cx="58" cy="25" r="8.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
-              <path d="M52 24 L65 24 L64 28 L52 28 Z" fill="#0f172a"/>
-              <path d="M26 42 L68 34 L104 42 L102 52 L28 52 Z" fill="url(#splashCarGrad)" stroke="#ffffff" stroke-width="1.4"/>
-              <rect x="48" y="40" width="24" height="7" rx="2" fill="#ffffff"/>
-              <text x="60" y="45.8" text-anchor="middle" fill="#0f172a" font-size="6.2" font-weight="900" font-family="Fredoka, sans-serif">07</text>
-              <circle cx="40" cy="55" r="11" fill="#1e293b" stroke="#facc15" stroke-width="2.5"/>
-              <circle cx="40" cy="55" r="4.5" fill="#e2e8f0"/>
-              <circle cx="88" cy="55" r="11" fill="#1e293b" stroke="#facc15" stroke-width="2.5"/>
-              <circle cx="88" cy="55" r="4.5" fill="#e2e8f0"/>
-              <defs>
-                <linearGradient id="splashCarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#ff2a2a"/>
-                  <stop offset="55%" stop-color="#ff7b00"/>
-                  <stop offset="100%" stop-color="#ffd60a"/>
-                </linearGradient>
-              </defs>
-            </svg>
-            <span class="text-[8px] sm:text-[9px] font-black tracking-widest text-amber-300 uppercase">TURBO</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Splash Headline -->
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider mb-1.5 sm:mb-2">
-        <span>🏁</span> Welcome to the Gravity Championship
-      </div>
-      <h1 class="font-display text-3xl sm:text-6xl font-bold text-white tracking-tight leading-none drop-shadow-[0_6px_20px_rgba(0,0,0,0.75)]">
-        SOAPBOX <span class="text-amber-300">DERBY</span> <span class="text-sky-300">3D</span>
-      </h1>
-      <p class="mt-2 text-[11px] sm:text-sm text-slate-300 max-w-md leading-relaxed">
-        Auto-booting 3D PBR showcase, 7 custom vehicles, 4 iconic world cities &amp; downhill gravity physics...
-      </p>
-
-      <!-- Graphical Auto-Boot Progress Bar & Live Stage Readout -->
-      <div class="w-full max-w-md mt-4 sm:mt-6 glass-panel rounded-2xl p-3.5 sm:p-4 border border-white/20">
-        <div class="flex items-center justify-between text-[11px] font-extrabold mb-2">
-          <span id="splash-stage-label" class="text-sky-300 flex items-center gap-1.5 truncate pr-2">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
-            <span id="boot-status-text" class="truncate">Initializing WebGL2 + Three.js r164 Engine...</span>
-          </span>
-          <span id="splash-percent-text" class="font-display text-sm text-amber-300 shrink-0">12%</span>
-        </div>
-
-        <div class="relative w-full h-3.5 rounded-full bg-slate-900/95 border border-white/15 overflow-hidden p-0.5">
-          <div id="splash-progress-bar" class="splash-shimmer relative h-full rounded-full bg-gradient-to-r from-sky-400 via-amber-400 to-orange-500 transition-all duration-300 ease-out" style="width: 12%"></div>
-        </div>
-
-        <div class="mt-3 grid grid-cols-4 gap-1.5 text-[10px] font-bold">
-          <div class="py-1.5 px-1 rounded-xl bg-white/5 border border-white/10 text-amber-200">🏎️ 7 Carts</div>
-          <div class="py-1.5 px-1 rounded-xl bg-white/5 border border-white/10 text-sky-200">🏙️ 4 Cities</div>
-          <div class="py-1.5 px-1 rounded-xl bg-white/5 border border-white/10 text-emerald-200">📐 Editor</div>
-          <div class="py-1.5 px-1 rounded-xl bg-white/5 border border-white/10 text-fuchsia-200">💾 Auto-Save</div>
-        </div>
-
-        <div class="mt-3 flex items-center justify-center gap-3">
-          <button id="splash-skip-btn" class="dream-btn px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-display text-xs font-bold shadow-lg">
-            ⚡ Enter Garage Now
-          </button>
-          <button id="boot-retry-btn" class="hidden px-4 py-1.5 rounded-xl bg-rose-500 text-white font-bold text-xs shadow-lg">
-            ↻ Retry Engine Boot
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom World City Strip -->
-    <div class="w-full max-w-4xl flex flex-wrap items-center justify-center gap-1.5 sm:gap-4 text-[10px] sm:text-xs font-bold text-slate-300/90">
-      <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">🏔️ Alpine &amp; Glacier</span>
-      <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">🇬🇧 London</span>
-      <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Edinburgh</span>
-      <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">🌴 Los Angeles</span>
-      <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">🗼 Tokyo</span>
-    </div>
-  </div>
 
   <!-- Non-Intrusive Toast Banner -->
   <div id="toast-banner" class="fixed top-11 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 max-w-[92vw]">
@@ -527,110 +440,207 @@
     </div>
   </div>
 
-  <!-- ==================== 1. SCROLLABLE WELCOME SCREEN ==================== -->
-  <section id="welcome-screen" class="fixed inset-0 z-40 hidden bg-gradient-to-b from-sky-950/25 via-transparent to-slate-950/80">
-    <div class="min-h-full w-full max-w-5xl mx-auto px-3.5 py-4 sm:px-8 sm:py-8 flex flex-col justify-between gap-4 sm:gap-6">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h1 class="font-display text-3xl sm:text-6xl font-bold text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.8)] tracking-tight leading-none">
-            SOAPBOX <span class="text-amber-300">DERBY</span> <span class="text-sky-300">3D</span>
-          </h1>
-          <p class="mt-1.5 sm:mt-2 text-xs sm:text-sm text-white max-w-xl drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
-            Build 7 custom vehicles and race across 10 distinctly unique HD worlds: 6 rich scenic biomes plus 4 iconic cities — London, Edinburgh, Los Angeles &amp; Tokyo — with authentic landmarks, local street furniture, and WebGL2 PBR graphics!
-          </p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="welcome-fullscreen-btn" class="dream-btn p-2.5 sm:p-3 rounded-2xl glass-panel text-base sm:text-xl hover:bg-slate-800" title="Toggle Fullscreen">
-            ⛶
-          </button>
-          <button id="welcome-settings-btn" class="dream-btn p-2.5 sm:p-3 rounded-2xl glass-panel text-base sm:text-xl hover:bg-slate-800" title="Settings & Controls">
-            ⚙️
-          </button>
-        </div>
-      </div>
-
-      <!-- Transparent Showcase Window for Rotating 3D Vehicle -->
-      <div id="welcome-showcase-spacer" class="h-24 sm:h-44 pointer-events-none"></div>
-
-      <div class="space-y-3 sm:space-y-4 pb-6">
-        <div class="glass-panel rounded-3xl p-3.5 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Active Vehicle:</span>
-              <span id="welcome-car-summary" class="text-xs font-bold text-white bg-white/10 px-3 py-1 rounded-full">🏎️ Basic Cart • #07</span>
-              <span class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 rounded-full">💾 Auto-Save On</span>
-            </div>
-            <div class="flex items-center gap-1 bg-slate-950/75 p-1 rounded-xl border border-white/10">
-              <button data-gamemode="timed" class="mode-pill px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950">⏱️ 1P Timed</button>
-              <button data-gamemode="ai" class="mode-pill px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-200 hover:bg-white/10">🏎️ vs AI</button>
-            </div>
+  <!-- ==================== 1. FULL-SCREEN 3D GARAGE SETUP SCREEN ==================== -->
+  <section id="welcome-screen" class="fixed inset-0 z-40 hidden flex flex-col justify-between pointer-events-none select-none overflow-hidden">
+    <!-- TOP BAR: Logo + Navigation Tabs + Auto-Save + Settings -->
+    <header class="pointer-events-auto w-full h-14 sm:h-16 px-3 sm:px-6 bg-slate-900/90 backdrop-blur-md border-b border-white/15 flex items-center justify-between gap-2 shrink-0 shadow-lg">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="leading-none">
+          <div class="font-display text-lg sm:text-2xl font-bold tracking-tight text-white drop-shadow">
+            SOAPBOX <span class="text-amber-400">DERBY</span> <span class="text-sky-400">3D</span>
           </div>
-
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-            <button id="btn-launch-race" class="dream-btn rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 text-left flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xl sm:text-2xl">🏁</span>
-                <span class="text-[9px] sm:text-[10px] font-black uppercase bg-black/15 px-2 py-0.5 rounded-full">10 Tracks</span>
-              </div>
-              <div class="mt-2">
-                <div class="font-display text-sm sm:text-lg font-bold leading-tight">DOWNHILL RACE</div>
-                <div class="text-[11px] sm:text-xs font-semibold opacity-85">6 Scenic + 4 World Cities</div>
-              </div>
-            </button>
-
-            <button id="btn-launch-studio" class="dream-btn rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-sky-400 to-indigo-600 text-white text-left flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xl sm:text-2xl">🛠️</span>
-                <span class="text-[9px] sm:text-[10px] font-black uppercase bg-white/20 px-2 py-0.5 rounded-full">Workshop</span>
-              </div>
-              <div class="mt-2">
-                <div class="font-display text-sm sm:text-lg font-bold leading-tight">ENGINEERING STUDIO</div>
-                <div class="text-[11px] sm:text-xs font-semibold text-sky-100">7 vehicles, prefabs &amp; paint</div>
-              </div>
-            </button>
-
-            <button id="btn-launch-test" class="dream-btn rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 text-left flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xl sm:text-2xl">🧪</span>
-                <span class="text-[9px] sm:text-[10px] font-black uppercase bg-black/15 px-2 py-0.5 rounded-full">Test Track</span>
-              </div>
-              <div class="mt-2">
-                <div class="font-display text-sm sm:text-lg font-bold leading-tight">PROVING GROUND</div>
-                <div class="text-[11px] sm:text-xs font-semibold opacity-85">Ramps, step-downs &amp; telemetry</div>
-              </div>
-            </button>
-
-            <button id="btn-launch-manager" class="dream-btn rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-fuchsia-500 to-purple-700 text-white text-left flex flex-col justify-between">
-              <div class="flex items-center justify-between">
-                <span class="text-xl sm:text-2xl">📐</span>
-                <span class="text-[9px] sm:text-[10px] font-black uppercase bg-white/20 px-2 py-0.5 rounded-full">Editor</span>
-              </div>
-              <div class="mt-2">
-                <div class="font-display text-sm sm:text-lg font-bold leading-tight">TRACK MANAGER</div>
-                <div class="text-[11px] sm:text-xs font-semibold text-purple-100">Customize ramps, chicanes &amp; bales</div>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="glass-panel rounded-2xl p-3.5 sm:p-4">
-            <h3 class="font-display text-sm font-bold text-amber-300 uppercase tracking-wider mb-1.5 sm:mb-2">🎮 Cockpit &amp; Keyboard Controls</h3>
-            <ul class="text-xs text-slate-200 space-y-1">
-              <li><strong class="text-sky-300">Steer:</strong> Drag the bottom-left Wood &amp; Steel Wheel or press <kbd class="px-1.5 py-0.5 bg-white/10 rounded">A / D</kbd> or <kbd class="px-1.5 py-0.5 bg-white/10 rounded">← / →</kbd>.</li>
-              <li><strong class="text-rose-300">Progressive Brake:</strong> Slide down on the Brake Pedal (0–100%) or hold <kbd class="px-1.5 py-0.5 bg-white/10 rounded">S</kbd> or <kbd class="px-1.5 py-0.5 bg-white/10 rounded">↓</kbd>.</li>
-              <li><strong class="text-emerald-300">Aero Tuck &amp; Drift:</strong> Hold <kbd class="px-1.5 py-0.5 bg-white/10 rounded">W</kbd> or <kbd class="px-1.5 py-0.5 bg-white/10 rounded">↑</kbd> to tuck for top speed, <kbd class="px-1.5 py-0.5 bg-white/10 rounded">Space</kbd> to drift, <kbd class="px-1.5 py-0.5 bg-white/10 rounded">R</kbd> to recover.</li>
-            </ul>
-          </div>
-          <div class="glass-panel rounded-2xl p-3.5 sm:p-4">
-            <h3 class="font-display text-sm font-bold text-sky-300 uppercase tracking-wider mb-1.5 sm:mb-2">🌍 10 Unique HD Worlds &amp; 4 Iconic Cities</h3>
-            <p class="text-xs text-slate-200 leading-relaxed">
-              Race through Swiss Alpine Meadows, Giant Redwoods, Red-Rock Canyons, Emerald Coast Boardwalk, Alpine Glacier Slalom, Harbor Quay, plus 4 authentic world city courses: London, Edinburgh, Los Angeles &amp; Tokyo!
-            </p>
+          <div class="text-[8px] sm:text-[9px] font-extrabold tracking-widest uppercase text-amber-200/90">
+            Gravity Downhill Championship • 10-Track Edition
           </div>
         </div>
       </div>
+
+      <!-- Center Nav Tabs -->
+      <nav class="hidden md:flex items-center gap-5 lg:gap-7 text-xs font-extrabold uppercase tracking-wider text-slate-300">
+        <button data-garagenav="garage" class="garage-nav-tab active hover:text-white">Garage</button>
+        <button data-garagenav="vehicle" class="garage-nav-tab hover:text-white">Vehicle Setup</button>
+        <button data-garagenav="tracks" class="garage-nav-tab hover:text-white">Track Selection</button>
+        <button data-garagenav="race" class="garage-nav-tab hover:text-white">Race Setup</button>
+        <button data-garagenav="test" class="garage-nav-tab hover:text-white">Proving Ground</button>
+      </nav>
+
+      <!-- Right Status & Settings -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/90 border border-emerald-300/40 text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
+          <span>💾</span><span id="garage-autosave-label">Auto-Saved</span>
+        </div>
+        <button id="welcome-fullscreen-btn" class="dream-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs font-bold" title="Toggle Fullscreen">
+          ⛶
+        </button>
+        <button id="welcome-settings-btn" class="dream-btn px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5" title="Settings & Controls">
+          <span class="hidden sm:inline">Settings</span><span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MIDDLE: Left Vehicle Customization Panel + Open 3D Turntable Center + Right Track & Race Setup Panel -->
+    <div class="flex-1 min-h-0 flex items-stretch justify-between px-2.5 sm:px-5 py-2.5 sm:py-3.5 gap-3 overflow-hidden">
+      <!-- LEFT PANEL: VEHICLE CUSTOMIZATION -->
+      <aside class="pointer-events-auto garage-panel w-[290px] lg:w-[320px] max-w-[46vw] rounded-xl flex flex-col overflow-hidden shrink-0 hidden sm:flex">
+        <div class="px-3.5 py-2 border-b border-white/15 flex items-center justify-between garage-checker bg-slate-800/80">
+          <h2 class="font-display text-sm sm:text-base font-bold text-white tracking-wide uppercase">Vehicle Customization</h2>
+          <span id="welcome-car-summary" class="text-[9px] font-extrabold px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-200 truncate max-w-[100px]">#07</span>
+        </div>
+
+        <div class="p-3 flex-1 min-h-0 overflow-y-auto scrollbar-thin space-y-2.5">
+          <!-- Vehicle Archetype Grid -->
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">Vehicle Archetype</div>
+            <div id="garage-vehicle-grid" class="grid grid-cols-4 gap-1.5"></div>
+          </div>
+
+          <!-- Sub-Tabs -->
+          <div class="flex items-center justify-between border-b border-white/15 pb-1 text-[10px] font-extrabold uppercase tracking-wider">
+            <button data-garagetab="frame" class="garage-subtab text-amber-300 border-b-2 border-amber-400 pb-1">Frame</button>
+            <button data-garagetab="nose" class="garage-subtab text-slate-300 hover:text-white pb-1">Nose</button>
+            <button data-garagetab="wheels" class="garage-subtab text-slate-300 hover:text-white pb-1">Wheels</button>
+            <button data-garagetab="roof" class="garage-subtab text-slate-300 hover:text-white pb-1">Roof</button>
+            <button data-garagetab="paint" class="garage-subtab text-slate-300 hover:text-white pb-1">Paint</button>
+          </div>
+
+          <!-- Dynamic Sub-Tab Selector (or Current Parts Readout) -->
+          <div id="garage-subtab-content" class="space-y-1.5"></div>
+
+          <!-- 6 Stat Bars -->
+          <div class="pt-1 border-t border-white/10 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10px]">
+            <div>
+              <div class="flex justify-between font-bold"><span class="text-slate-300">SPEED</span><span id="gstat-speed-val" class="text-amber-300">76%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-950/90 overflow-hidden"><div id="gstat-speed-bar" class="h-full bg-amber-400" style="width:76%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold"><span class="text-slate-300">AERO</span><span id="gstat-aero-val" class="text-amber-300">68%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-950/90 overflow-hidden"><div id="gstat-aero-bar" class="h-full bg-amber-400" style="width:68%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold"><span class="text-slate-300">MASS</span><span id="gstat-mass-val" class="text-amber-300">68%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-950/90 overflow-hidden"><div id="gstat-mass-bar" class="h-full bg-amber-400" style="width:68%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold"><span class="text-slate-300">GRIP</span><span id="gstat-grip-val" class="text-amber-300">82%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-950/90 overflow-hidden"><div id="gstat-grip-bar" class="h-full bg-amber-400" style="width:82%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold"><span class="text-slate-300">ARMOR</span><span id="gstat-dur-val" class="text-amber-300">74%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-950/90 overflow-hidden"><div id="gstat-dur-bar" class="h-full bg-amber-400" style="width:74%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold"><span class="text-slate-300">BOUNCE</span><span id="gstat-bounce-val" class="text-amber-300">58%</span></div>
+              <div class="h-1.5 rounded-full bg-slate-950/90 overflow-hidden"><div id="gstat-bounce-bar" class="h-full bg-amber-400" style="width:58%"></div></div>
+            </div>
+          </div>
+
+          <!-- Tuning Sliders -->
+          <div class="pt-1.5 border-t border-white/10 space-y-1.5 text-[10px]">
+            <div class="font-extrabold uppercase tracking-wider text-slate-300">Tuning</div>
+            <div class="flex items-center gap-2">
+              <span class="w-16 text-slate-200 font-semibold">Ride Height</span>
+              <input id="g-tune-rh" type="range" min="-0.06" max="0.16" step="0.02" value="0.04" class="garage-slider flex-1" />
+              <span id="g-tune-rh-val" class="w-11 text-right font-bold text-amber-300">+0.04m</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-16 text-slate-200 font-semibold">Stiffness</span>
+              <input id="g-tune-stiff" type="range" min="15" max="100" step="5" value="55" class="garage-slider flex-1" />
+              <span id="g-tune-stiff-val" class="w-11 text-right font-bold text-amber-300">55%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-16 text-slate-200 font-semibold">Ballast</span>
+              <input id="g-tune-ballast" type="range" min="-15" max="15" step="1" value="0" class="garage-slider flex-1" />
+              <span id="g-tune-ballast-val" class="w-11 text-right font-bold text-amber-300">0 kg</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER TRANSPARENT SHOWCASE WINDOW (Drag to Orbit 3D Garage Turntable) -->
+      <div id="welcome-showcase-spacer" class="flex-1 min-w-0 pointer-events-none"></div>
+
+      <!-- RIGHT PANEL: TRACK & RACE SETUP -->
+      <aside class="pointer-events-auto garage-panel w-[280px] lg:w-[300px] max-w-[46vw] rounded-xl flex flex-col overflow-hidden shrink-0 hidden sm:flex">
+        <div class="px-3.5 py-2 border-b border-white/15 flex items-center justify-between garage-checker bg-slate-800/80">
+          <h2 class="font-display text-sm sm:text-base font-bold text-white tracking-wide uppercase">Track &amp; Race Setup</h2>
+          <button id="btn-garage-change-track" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400/50 text-sky-200 hover:bg-sky-500/40">Change</button>
+        </div>
+
+        <div class="p-3 flex-1 min-h-0 overflow-y-auto scrollbar-thin flex flex-col justify-between gap-2.5">
+          <div class="space-y-2.5">
+            <!-- Track Header -->
+            <div class="flex items-start gap-2.5">
+              <span id="g-track-icon" class="text-2xl leading-none mt-0.5">🇬🇧</span>
+              <div class="min-w-0">
+                <div id="g-track-name" class="font-display text-base font-bold text-white leading-tight truncate">London Royal Run</div>
+                <div id="g-track-diff" class="text-[11px] text-amber-300 font-bold mt-0.5">Difficulty: ★★★★☆</div>
+                <div id="g-track-meta" class="text-[10px] text-slate-300 font-semibold">Length: 1200m • Drop: 178m</div>
+              </div>
+            </div>
+
+            <!-- Stylized Track Preview Card -->
+            <div class="rounded-lg overflow-hidden border border-white/20 bg-slate-950/70 relative h-24">
+              <div id="g-track-preview-bg" class="absolute inset-0 bg-gradient-to-tr from-sky-900 via-blue-700 to-amber-300 opacity-90"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"></div>
+              <div class="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[10px] font-bold">
+                <span id="g-track-theme-label" class="text-white drop-shadow uppercase tracking-wider">World City Circuit</span>
+                <span id="g-track-best" class="text-emerald-300 bg-slate-950/70 px-1.5 py-0.5 rounded">Best: --:--.-</span>
+              </div>
+            </div>
+
+            <!-- Elevation Profile -->
+            <div class="bg-slate-950/70 rounded-lg p-2 border border-white/10">
+              <svg id="g-elevation-svg" viewBox="0 0 260 48" class="w-full h-11 overflow-visible"></svg>
+            </div>
+
+            <!-- Obstacles -->
+            <div class="space-y-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">Obstacles</div>
+              <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold text-slate-200">
+                <div><span class="text-amber-400">✓</span> Ramps (<span id="g-obs-ramp">4</span>)</div>
+                <div><span class="text-amber-400">✓</span> Step-Downs (<span id="g-obs-step">3</span>)</div>
+                <div><span class="text-amber-400">✓</span> Chicanes (<span id="g-obs-chicane">3</span>)</div>
+                <div><span class="text-amber-400">✓</span> Bumps (<span id="g-obs-bump">4</span>)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Mode Toggle -->
+          <div class="pt-2 border-t border-white/10 space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">Game Mode</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-gamemode="timed" class="mode-pill py-1.5 px-2 rounded-lg text-[10px] font-extrabold border border-amber-400/60 bg-amber-400 text-slate-950">⏱️ 1P Timed Trial</button>
+              <button data-gamemode="ai" class="mode-pill py-1.5 px-2 rounded-lg text-[10px] font-extrabold border border-white/15 bg-slate-900/80 text-slate-200 hover:bg-white/10">🏎️ VS AI Rival</button>
+            </div>
+          </div>
+        </div>
+      </aside>
     </div>
+
+    <!-- BOTTOM BAR: Menu / Random Build + Start Race / Test Track -->
+    <footer class="pointer-events-auto w-full px-3 sm:px-6 pb-3 pt-1 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <button id="btn-launch-studio" class="dream-btn px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
+          <span>🛠️</span><span class="hidden sm:inline">Full Studio</span>
+        </button>
+        <button id="btn-garage-random" class="dream-btn px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
+          <span>🎲</span><span>Random Build</span>
+        </button>
+        <button id="btn-launch-manager" class="dream-btn sm:hidden px-3 py-2 rounded-xl bg-sky-600/90 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider shadow-lg">
+          🗺️ Tracks
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-launch-race" class="dream-btn px-5 sm:px-7 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display text-sm sm:text-lg font-bold tracking-wide shadow-[0_10px_25px_rgba(245,158,11,0.4)] flex items-center gap-2">
+          <span>🏁</span><span>START RACE →</span>
+        </button>
+        <button id="btn-launch-test" class="dream-btn px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/20 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
+          <span>🧪</span><span class="hidden sm:inline">Test Track</span>
+        </button>
+      </div>
+    </footer>
   </section>
 
   <!-- ==================== 2. COLLAPSIBLE SLIM ENGINEERING STUDIO DRAWER ==================== -->
@@ -972,50 +982,15 @@
       "https://esm.sh/three@0.164.1"
     ];
 
-    let splashDismissed = false;
-    let autoBootTimer = null;
-
-    function setSplashProgress(pct, msg, showRetry = false) {
-      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-      const bar = document.getElementById("splash-progress-bar");
-      const pctEl = document.getElementById("splash-percent-text");
-      const statusEl = document.getElementById("boot-status-text");
-      const retryBtn = document.getElementById("boot-retry-btn");
-      if (bar) bar.style.width = `${clamped}%`;
-      if (pctEl) pctEl.textContent = `${clamped}%`;
-      if (statusEl && msg) statusEl.textContent = msg;
-      if (retryBtn) retryBtn.classList.toggle("hidden", !showRetry);
-    }
-
-    function dismissSplashToWelcome() {
-      if (splashDismissed) return;
-      splashDismissed = true;
-      if (autoBootTimer) {
-        clearTimeout(autoBootTimer);
-        autoBootTimer = null;
-      }
-      setSplashProgress(100, "Ready — Launching 3D Garage!");
-      const splash = document.getElementById("splash-screen");
-      const welcome = document.getElementById("welcome-screen");
-      if (welcome) welcome.classList.remove("hidden");
-      if (!splash) return;
-      splash.style.opacity = "0";
-      splash.style.transform = "scale(1.03)";
-      setTimeout(() => splash.classList.add("hidden"), 460);
-    }
-
     async function loadThreeWithFallback(idx, onReady) {
       if (window.THREE && window.THREE.WebGLRenderer) {
-        setSplashProgress(62, "Three.js r164 Core Ready — Building WebGL2 Scene...");
         onReady(window.THREE);
         return;
       }
       if (idx >= MODULE_CDN_URLS.length) {
-        setSplashProgress(100, "Unable to load Three.js r164 module from CDN. Check connection and retry.", true);
+        console.error("Unable to load Three.js r164 module from CDN.");
         return;
       }
-      const basePct = 18 + idx * 14;
-      setSplashProgress(basePct, `Loading WebGL2 + Three.js r164 Engine (${idx + 1}/${MODULE_CDN_URLS.length})...`, false);
       try {
         const timeoutPromise = new Promise((_, reject) =>
           setTimeout(() => reject(new Error("CDN timeout")), 7000)
@@ -1027,7 +1002,6 @@
         const THREE_NS = mod && mod.WebGLRenderer ? mod : (mod && mod.default ? mod.default : null);
         if (THREE_NS && THREE_NS.WebGLRenderer) {
           window.THREE = THREE_NS;
-          setSplashProgress(65, "Three.js r164 Loaded — Initializing WebGL2 Renderer...");
           onReady(THREE_NS);
           return;
         }
@@ -4945,19 +4919,95 @@
             obj.traverse(c => { if (c.geometry) c.geometry.dispose(); });
             studioGroup.remove(obj);
           }
+
+          // Micro-detail WebGL2 Garage Turntable & Backdrop
+          const floorMat = new THREE.MeshStandardMaterial({
+            color: 0x64748b,
+            map: GFXModule.getTerrainDetailTex("harbor"),
+            roughness: 0.72,
+            metalness: 0.12
+          });
+          const garageFloor = new THREE.Mesh(new THREE.PlaneGeometry(36, 26), floorMat);
+          garageFloor.rotation.x = -Math.PI / 2;
+          garageFloor.position.set(0, -0.34, 0);
+          garageFloor.receiveShadow = true;
+          studioGroup.add(garageFloor);
+
+          // Yellow Painted Garage Bay Lines
+          const lineMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.65 });
+          [-3.15, 3.15].forEach(lx => {
+            const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.015, 9.5), lineMat);
+            stripe.position.set(lx, -0.33, 0.6);
+            studioGroup.add(stripe);
+          });
+
+          // Brushed Diamond-Plate Turntable Plinth
           const plinth = new THREE.Mesh(
-            new THREE.CylinderGeometry(2.5, 2.7, 0.35, 32),
-            new THREE.MeshPhysicalMaterial({ color: 0x1e293b, roughness: 0.26, metalness: 0.55, clearcoat: 0.6, envMapIntensity: 1.3 })
+            new THREE.CylinderGeometry(2.55, 2.75, 0.34, 48),
+            new THREE.MeshPhysicalMaterial({ color: 0x334155, roughness: 0.24, metalness: 0.78, clearcoat: 0.75, envMapIntensity: 1.55 })
           );
-          plinth.position.y = -0.18;
+          plinth.position.y = -0.17;
           plinth.receiveShadow = true;
           const ring = new THREE.Mesh(
-            new THREE.TorusGeometry(2.52, 0.06, 10, 36),
-            new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.45 })
+            new THREE.TorusGeometry(2.57, 0.055, 12, 48),
+            new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 })
           );
           ring.rotation.x = Math.PI / 2;
           studioGroup.add(plinth, ring);
 
+          // Side Garage Walls & Overhead Fluorescent Shop Lights
+          const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.68, metalness: 0.22 });
+          const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.5, 18), wallMat);
+          leftWall.position.set(-7.8, 3.8, -1.5);
+          const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 8.5, 18), wallMat);
+          rightWall.position.set(7.8, 3.8, -1.5);
+          const lintel = new THREE.Mesh(new THREE.BoxGeometry(16.2, 2.6, 0.8), wallMat);
+          lintel.position.set(0, 6.2, -5.8);
+          studioGroup.add(leftWall, rightWall, lintel);
+
+          const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 2.2 });
+          [-4.2, 4.2].forEach(tx => {
+            const lightBar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 2.4), tubeMat);
+            lightBar.position.set(tx, 5.4, -1.2);
+            studioGroup.add(lightBar);
+          });
+
+          // Stacked Rubber Tires & Hay Bales Inside Bay
+          const tireMat = GFXModule.getSharedMat("tire_rubber_pbr", () => new THREE.MeshStandardMaterial({
+            map: GFXModule.getTireTreadTex(),
+            roughness: 0.82
+          }));
+          for (let i = 0; i < 3; i++) {
+            const tire = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.16, 12, 24), tireMat);
+            tire.rotation.x = Math.PI / 2;
+            tire.position.set(3.85, -0.18 + i * 0.30, -3.2);
+            tire.castShadow = true;
+            studioGroup.add(tire);
+          }
+
+          const hayMat = GFXModule.getSharedMat("hay_bale_pbr", () => new THREE.MeshStandardMaterial({
+            map: GFXModule.getHayTex(),
+            roughness: 0.82
+          }));
+          const baleCoords = [[-4.2, -4.6], [-2.5, -5.2], [2.4, -5.0], [4.1, -4.4], [5.1, 2.2]];
+          baleCoords.forEach(([bx, bz], i) => {
+            const bale = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.95, 1.05), hayMat);
+            bale.position.set(bx, 0.12, bz);
+            bale.rotation.y = (i % 2 === 0 ? 0.18 : -0.22);
+            bale.castShadow = true;
+            bale.receiveShadow = true;
+            studioGroup.add(bale);
+          });
+
+          // Red Metal Tool Chest on Left
+          const redToolMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.45 });
+          const chest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.52), redToolMat);
+          chest.position.set(-3.9, -0.05, -2.5);
+          chest.rotation.y = 0.35;
+          chest.castShadow = true;
+          studioGroup.add(chest);
+
+          // Active 3D Vehicle on Turntable
           studioCarObj = VehicleBuilder.buildSoapboxMesh(StorageModule.get().car);
           studioGroup.add(studioCarObj.root);
         }
@@ -5126,13 +5176,155 @@
         function updateWelcomeSummary() {
           const state = StorageModule.get();
           const vh = ConfigModule.VEHICLES.find(v => v.id === state.car.vehicle) || ConfigModule.VEHICLES[0];
-          document.getElementById("welcome-car-summary").textContent = `${vh.icon} ${vh.name} • #${state.car.decal}`;
+          const sumEl = document.getElementById("welcome-car-summary");
+          if (sumEl) sumEl.textContent = `${vh.icon} #${state.car.decal}`;
           document.querySelectorAll(".mode-pill").forEach(btn => {
             const active = btn.dataset.gamemode === state.gameMode;
             btn.classList.toggle("bg-amber-400", active);
             btn.classList.toggle("text-slate-950", active);
             btn.classList.toggle("text-slate-200", !active);
           });
+          renderGarageSetupPanels();
+        }
+
+        let garageSubTab = "frame";
+
+        function renderGarageSetupPanels() {
+          const state = StorageModule.get();
+          const st = ConfigModule.computeCarStats(state.car);
+
+          // Vehicle Archetype Grid
+          const vGrid = document.getElementById("garage-vehicle-grid");
+          if (vGrid) {
+            vGrid.innerHTML = "";
+            ConfigModule.VEHICLES.forEach((v, idx) => {
+              const sel = state.car.vehicle === v.id;
+              const btn = document.createElement("button");
+              btn.className = `rounded-lg p-1.5 border text-center transition flex flex-col items-center justify-center ${idx === 0 ? "col-span-2 row-span-2 py-3" : ""} ${sel ? "bg-amber-400/20 border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.35)]" : "bg-slate-950/65 border-white/10 hover:bg-slate-800/80"}`;
+              btn.innerHTML = `<span class="${idx === 0 ? "text-3xl" : "text-lg"} leading-none">${v.icon}</span><span class="text-[9px] font-bold text-white mt-1 leading-tight truncate w-full">${v.name}</span>`;
+              btn.onclick = () => {
+                state.car.vehicle = v.id;
+                StorageModule.save();
+                RendererModule.rebuildStudioShowcase();
+                renderGarageSetupPanels();
+                AudioModule.playTone(540, 0.08);
+              };
+              vGrid.appendChild(btn);
+            });
+          }
+
+          // Sub-tab buttons
+          document.querySelectorAll(".garage-subtab").forEach(b => {
+            const active = b.dataset.garagetab === garageSubTab;
+            b.classList.toggle("text-amber-300", active);
+            b.classList.toggle("border-b-2", active);
+            b.classList.toggle("border-amber-400", active);
+            b.classList.toggle("text-slate-300", !active);
+          });
+
+          // Sub-tab content
+          const subEl = document.getElementById("garage-subtab-content");
+          if (subEl) {
+            subEl.innerHTML = "";
+            const renderList = (items, key) => {
+              items.forEach(item => {
+                const sel = state.car[key] === item.id;
+                const b = document.createElement("button");
+                b.className = `w-full text-left px-2.5 py-1.5 rounded-lg border text-[10px] transition ${sel ? "bg-amber-400/20 border-amber-400 text-white" : "bg-slate-950/55 border-white/10 text-slate-300 hover:bg-white/10"}`;
+                b.innerHTML = `<div class="flex justify-between font-bold"><span>${item.name}</span>${sel ? '<span class="text-amber-300">ON</span>' : ""}</div>`;
+                b.onclick = () => {
+                  state.car[key] = item.id;
+                  StorageModule.save();
+                  RendererModule.rebuildStudioShowcase();
+                  renderGarageSetupPanels();
+                  AudioModule.playTone(600, 0.08);
+                };
+                subEl.appendChild(b);
+              });
+            };
+            if (garageSubTab === "frame") renderList(ConfigModule.FRAMES, "frame");
+            else if (garageSubTab === "nose") renderList(ConfigModule.NOSE_PARTS, "nosePart");
+            else if (garageSubTab === "wheels") renderList(ConfigModule.WHEEL_PARTS, "wheelPart");
+            else if (garageSubTab === "roof") renderList(ConfigModule.ROOF_PARTS, "roofPart");
+            else if (garageSubTab === "paint") {
+              const row = document.createElement("div");
+              row.className = "flex flex-wrap gap-1.5 p-1";
+              ConfigModule.SWATCHES.forEach(hex => {
+                const sw = document.createElement("button");
+                sw.className = `w-5 h-5 rounded-full border-2 ${state.car.primaryColor === hex ? "border-white scale-110" : "border-black/40"}`;
+                sw.style.backgroundColor = hex;
+                sw.onclick = () => {
+                  state.car.primaryColor = hex;
+                  StorageModule.save();
+                  RendererModule.rebuildStudioShowcase();
+                  renderGarageSetupPanels();
+                };
+                row.appendChild(sw);
+              });
+              subEl.appendChild(row);
+            }
+          }
+
+          // Stat Bars
+          const setBar = (id, val) => {
+            const vEl = document.getElementById(`gstat-${id}-val`);
+            const bEl = document.getElementById(`gstat-${id}-bar`);
+            if (vEl) vEl.textContent = `${val}%`;
+            if (bEl) bEl.style.width = `${val}%`;
+          };
+          setBar("speed", st.speed);
+          setBar("aero", st.aero);
+          setBar("mass", st.mass);
+          setBar("grip", st.grip);
+          setBar("dur", st.dur);
+          setBar("bounce", st.bounce);
+
+          // Tuning Sliders
+          const rh = document.getElementById("g-tune-rh");
+          const rhVal = document.getElementById("g-tune-rh-val");
+          if (rh && rhVal) {
+            rh.value = state.car.rideHeight || 0;
+            rhVal.textContent = `${(state.car.rideHeight || 0) >= 0 ? "+" : ""}${Number(state.car.rideHeight || 0).toFixed(2)}m`;
+          }
+          const stf = document.getElementById("g-tune-stiff");
+          const stfVal = document.getElementById("g-tune-stiff-val");
+          if (stf && stfVal) {
+            stf.value = state.car.stiffness ?? 55;
+            stfVal.textContent = `${state.car.stiffness ?? 55}%`;
+          }
+          const bal = document.getElementById("g-tune-ballast");
+          const balVal = document.getElementById("g-tune-ballast-val");
+          if (bal && balVal) {
+            bal.value = state.car.ballast || 0;
+            balVal.textContent = `${(state.car.ballast || 0) > 0 ? "+" : ""}${state.car.ballast || 0} kg`;
+          }
+
+          // Right Track & Race Setup Panel
+          const tr = state.customTracks[state.selectedTrackId] || state.customTracks[0];
+          const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+          setTxt("g-track-icon", tr.badgeIcon || "🏁");
+          setTxt("g-track-name", tr.name);
+          setTxt("g-track-diff", `Difficulty: ${tr.difficulty.split(" ")[0]}`);
+          setTxt("g-track-meta", `Length: ${tr.length}m • Drop: ${tr.drop}m`);
+          setTxt("g-track-theme-label", (tr.theme || "scenic").replace("_", " "));
+          setTxt("g-track-best", `Best: ${formatTime(state.records[tr.id])}`);
+          setTxt("g-obs-ramp", tr.obstacles.ramp);
+          setTxt("g-obs-step", tr.obstacles.stepdown);
+          setTxt("g-obs-chicane", tr.obstacles.chicane);
+          setTxt("g-obs-bump", tr.obstacles.bump);
+
+          const elev = document.getElementById("g-elevation-svg");
+          if (elev) {
+            elev.innerHTML = `
+              <path d="M 0 12 L 52 24 L 105 18 L 160 32 L 210 26 L 260 40 L 260 48 L 0 48 Z" fill="rgba(251,191,36,0.16)" />
+              <path d="M 0 12 L 52 24 L 105 18 L 160 32 L 210 26 L 260 40" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" />
+            `;
+          }
+        }
+
+        function setGarageSubTab(tab) {
+          garageSubTab = tab;
+          renderGarageSetupPanels();
         }
 
         function updateStudioStatBars() {
@@ -5493,6 +5685,8 @@
           showToast,
           formatTime,
           updateWelcomeSummary,
+          renderGarageSetupPanels,
+          setGarageSubTab,
           renderStudioTab,
           renderTracksAndManager,
           setTrackFilter,
@@ -5748,20 +5942,68 @@
           document.getElementById("btn-hud-tracks").onclick = openTracks;
           document.getElementById("btn-close-tracks").onclick = () => document.getElementById("tracks-modal").classList.add("hidden");
 
-          document.querySelectorAll(".track-filter-pill").forEach(btn => {
-            btn.onclick = () => UIModule.setTrackFilter(btn.dataset.trackfilter);
+          // Garage Setup Panel Controls
+          const changeTrackBtn = document.getElementById("btn-garage-change-track");
+          if (changeTrackBtn) changeTrackBtn.onclick = openTracks;
+
+          document.querySelectorAll(".garage-subtab").forEach(btn => {
+            btn.onclick = () => UIModule.setGarageSubTab(btn.dataset.garagetab);
           });
 
-          document.querySelectorAll(".quick-city-btn").forEach(btn => {
+          document.querySelectorAll("[data-garagenav]").forEach(btn => {
             btn.onclick = () => {
-              const idx = parseInt(btn.dataset.trackid, 10);
-              StorageModule.get().selectedTrackId = idx;
-              StorageModule.save();
-              UIModule.setTrackFilter("all");
-              UIModule.scrollTrackIntoView(idx);
-              AudioModule.playTone(560, 0.08);
+              const target = btn.dataset.garagenav;
+              document.querySelectorAll("[data-garagenav]").forEach(b => b.classList.toggle("active", b === btn));
+              if (target === "vehicle") setScreenMode("studio");
+              else if (target === "tracks" || target === "race") openTracks();
+              else if (target === "test") launchTestTrack();
+              else setScreenMode("welcome");
             };
           });
+
+          const gRh = document.getElementById("g-tune-rh");
+          if (gRh) gRh.oninput = e => {
+            StorageModule.get().car.rideHeight = parseFloat(e.target.value);
+            StorageModule.save();
+            RendererModule.rebuildStudioShowcase();
+            UIModule.renderGarageSetupPanels();
+          };
+          const gStiff = document.getElementById("g-tune-stiff");
+          if (gStiff) gStiff.oninput = e => {
+            StorageModule.get().car.stiffness = parseInt(e.target.value, 10);
+            StorageModule.save();
+            UIModule.renderGarageSetupPanels();
+          };
+          const gBal = document.getElementById("g-tune-ballast");
+          if (gBal) gBal.oninput = e => {
+            StorageModule.get().car.ballast = parseInt(e.target.value, 10);
+            StorageModule.save();
+            UIModule.renderGarageSetupPanels();
+          };
+
+          const gRand = document.getElementById("btn-garage-random");
+          if (gRand) gRand.onclick = () => {
+            const st = StorageModule.get();
+            st.car = {
+              vehicle: ConfigModule.VEHICLES[Math.floor(Math.random() * ConfigModule.VEHICLES.length)].id,
+              frame: ConfigModule.FRAMES[Math.floor(Math.random() * ConfigModule.FRAMES.length)].id,
+              nosePart: ConfigModule.NOSE_PARTS[Math.floor(Math.random() * ConfigModule.NOSE_PARTS.length)].id,
+              wheelPart: ConfigModule.WHEEL_PARTS[Math.floor(Math.random() * ConfigModule.WHEEL_PARTS.length)].id,
+              roofPart: ConfigModule.ROOF_PARTS[Math.floor(Math.random() * ConfigModule.ROOF_PARTS.length)].id,
+              primaryColor: ConfigModule.SWATCHES[Math.floor(Math.random() * ConfigModule.SWATCHES.length)],
+              secondaryColor: ConfigModule.SWATCHES[Math.floor(Math.random() * ConfigModule.SWATCHES.length)],
+              decal: ConfigModule.DECALS[Math.floor(Math.random() * ConfigModule.DECALS.length)],
+              finish: ["gloss", "metallic", "matte"][Math.floor(Math.random() * 3)],
+              rideHeight: Number(((Math.random() * 0.22) - 0.06).toFixed(2)),
+              stiffness: 20 + Math.floor(Math.random() * 75),
+              ballast: Math.floor(Math.random() * 25) - 12
+            };
+            StorageModule.save();
+            RendererModule.rebuildStudioShowcase();
+            UIModule.renderGarageSetupPanels();
+            AudioModule.playRampBoost();
+            UIModule.showToast("🎲 Random custom build assembled!");
+          };
 
           document.getElementById("btn-launch-studio").onclick = () => setScreenMode("studio");
           document.getElementById("btn-hud-studio").onclick = () => setScreenMode("studio");
@@ -6029,20 +6271,15 @@
 
         function boot() {
           try {
-            setSplashProgress(78, "Creating WebGL2 Context & PBR Environment...");
             ResponsiveLayoutModule.evaluate();
             const canvas = document.getElementById("game-canvas");
             RendererModule.init(canvas, UIModule.showToast);
             wireEvents();
-            setSplashProgress(90, "Assembling 3D Vehicle Showcase & Controls...");
             setScreenMode("welcome");
             requestAnimationFrame(animate);
-            setSplashProgress(100, "Auto-Boot Complete — Entering Garage!");
-            autoBootTimer = setTimeout(() => {
-              dismissSplashToWelcome();
-            }, 1350);
           } catch (err) {
-            setSplashProgress(100, "WebGL2 Context Error: " + (err && err.message ? err.message : "Enable hardware acceleration and retry."), true);
+            console.error("WebGL2 Context Error:", err);
+            UIModule.showToast("⚠️ WebGL2 Context Error: Enable hardware acceleration and retry.");
           }
         }
 
@@ -6053,18 +6290,6 @@
     }
 
     function startBootSequence() {
-      const retryBtn = document.getElementById("boot-retry-btn");
-      const skipBtn = document.getElementById("splash-skip-btn");
-      if (retryBtn) {
-        retryBtn.onclick = () => {
-          splashDismissed = false;
-          loadThreeWithFallback(0, initGameApplication);
-        };
-      }
-      if (skipBtn) {
-        skipBtn.onclick = () => dismissSplashToWelcome();
-      }
-      setSplashProgress(12, "Starting Auto-Boot Sequence...");
       loadThreeWithFallback(0, initGameApplication);
     }
 
